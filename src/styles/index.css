@@ -1,0 +1,380 @@
+@import 'tailwindcss';
+
+/* Mesma linguagem visual da Bio (bio.lalelilo.com.br): fundo nas 4 cores, logo em órbita, cartões brancos.
+   Títulos na fonte da marca (Qanelas Soft) quando ela está instalada no aparelho; senão, Nunito. */
+@font-face {
+  font-family: 'Qanelas Soft';
+  src: local('Qanelas Soft ExtraBold'), local('QanelasSoft-ExtraBold');
+  font-weight: 800;
+  font-display: swap;
+}
+@font-face {
+  font-family: 'Qanelas Soft';
+  src: local('Qanelas Soft Black'), local('QanelasSoft-Black');
+  font-weight: 900;
+  font-display: swap;
+}
+
+/* Cores da marca: rosa #FF7BAC, azul #718FB1, laranja #F89D13 e verde #A1C63D; texto em navy. "pink-d" é o rosa
+   escuro para texto com contraste AA. */
+@theme {
+  --color-card: #ffffff;
+  --color-ink: #1c2340;
+  --color-muted: #565d77;
+  --color-pink: #ff7bac;
+  --color-pink-d: #c2457a;
+  --color-blue: #718fb1;
+  --color-orange: #f89d13;
+  --color-green: #a1c63d;
+
+  --font-sans: 'Raleway', system-ui, sans-serif;
+  --font-display: 'Qanelas Soft', 'Nunito', system-ui, sans-serif;
+
+  --radius-card: 26px;
+  --shadow-card: 0 1px 2px rgba(28, 35, 64, 0.06), 0 18px 40px -18px rgba(28, 35, 64, 0.45);
+  --ease-suave: cubic-bezier(0.2, 0.7, 0.2, 1);
+}
+
+@layer base {
+  html {
+    -webkit-text-size-adjust: 100%;
+  }
+  body {
+    min-height: 100vh;
+    overflow-x: hidden;
+    background: #ff7bac;
+    color: var(--color-ink);
+    font-family: var(--font-sans);
+    font-weight: 500;
+    font-variant-numeric: lining-nums; /* Raleway: números alinhados (o padrão dela é "antigo") */
+    -webkit-font-smoothing: antialiased;
+  }
+  :focus-visible {
+    outline: 3px solid var(--color-ink);
+    outline-offset: 3px;
+    border-radius: 12px;
+  }
+}
+
+@layer components {
+  /* fundo animado: laranja → rosa → azul, com luzes suaves de cada cor (o verde entra numa delas).
+     Só transform/opacity: leve até em celular simples. */
+  .bg {
+    position: fixed;
+    inset: 0;
+    z-index: -1;
+    overflow: hidden;
+    pointer-events: none;
+    background: linear-gradient(168deg, #f89d13 0%, #ff7bac 48%, #718fb1 100%);
+  }
+  .bg::before {
+    content: '';
+    position: absolute;
+    inset: 0;
+    background: linear-gradient(200deg, rgba(255, 123, 172, 0.5) 0%, rgba(255, 123, 172, 0) 55%);
+    animation: breathe 14s ease-in-out infinite alternate;
+  }
+  .bg i {
+    position: absolute;
+    border-radius: 50%;
+    will-change: transform;
+    animation: drift1 24s ease-in-out infinite alternate;
+  }
+  .bg i:nth-child(1) {
+    width: 70vmax;
+    height: 70vmax;
+    top: -32vmax;
+    left: -26vmax;
+    background: radial-gradient(circle, rgba(248, 157, 19, 0.85), rgba(248, 157, 19, 0) 65%);
+  }
+  .bg i:nth-child(2) {
+    width: 66vmax;
+    height: 66vmax;
+    bottom: -30vmax;
+    right: -26vmax;
+    background: radial-gradient(circle, rgba(113, 143, 177, 0.75), rgba(113, 143, 177, 0) 65%);
+    animation-name: drift2;
+    animation-duration: 28s;
+  }
+  .bg i:nth-child(3) {
+    width: 55vmax;
+    height: 55vmax;
+    top: 22%;
+    right: -30vmax;
+    background: radial-gradient(circle, rgba(255, 123, 172, 0.65), rgba(255, 123, 172, 0) 65%);
+    animation-name: drift3;
+    animation-duration: 20s;
+  }
+  .bg i:nth-child(4) {
+    width: 52vmax;
+    height: 52vmax;
+    top: 48%;
+    left: -30vmax;
+    background: radial-gradient(circle, rgba(161, 198, 61, 0.55), rgba(161, 198, 61, 0) 65%);
+    animation-name: drift2;
+    animation-duration: 26s;
+    animation-direction: alternate-reverse;
+  }
+  .bg i:nth-child(5) {
+    width: 42vmax;
+    height: 42vmax;
+    top: 6%;
+    left: 28%;
+    background: radial-gradient(circle, rgba(255, 245, 236, 0.5), rgba(255, 245, 236, 0) 65%);
+    animation-name: drift3;
+    animation-duration: 18s;
+    animation-direction: alternate-reverse;
+  }
+
+  .tagline-em {
+    position: relative;
+    font-style: normal;
+    color: var(--color-pink-d);
+    background: #fff;
+    padding: 0 0.28em 0.04em;
+    border-radius: 0.4em;
+    white-space: nowrap;
+    box-shadow: 0 6px 16px -8px rgba(28, 35, 64, 0.4);
+  }
+
+  /* botão principal (leva à Bio): faixa com as cores do logo embaixo e um brilho que passa de tempos em tempos */
+  .cta {
+    position: relative;
+    isolation: isolate;
+    overflow: hidden;
+    transition:
+      transform 0.3s var(--ease-suave),
+      box-shadow 0.3s;
+  }
+  .cta::before {
+    content: '';
+    position: absolute;
+    inset: auto 0 0 0;
+    height: 5px;
+    background: linear-gradient(
+      90deg,
+      var(--color-pink) 0 25%,
+      var(--color-blue) 25% 50%,
+      var(--color-orange) 50% 75%,
+      var(--color-green) 75% 100%
+    );
+  }
+  .cta::after {
+    content: '';
+    position: absolute;
+    inset: -40% auto -40% -30%;
+    z-index: -1;
+    width: 26%;
+    transform: skewX(-18deg) translateX(-120%);
+    background: linear-gradient(90deg, rgba(255, 123, 172, 0), rgba(255, 123, 172, 0.16), rgba(255, 123, 172, 0));
+    animation: brilho-passa 5.5s var(--ease-suave) 1.4s infinite;
+  }
+  .cta:hover {
+    transform: translateY(-2px);
+    box-shadow:
+      0 1px 2px rgba(28, 35, 64, 0.06),
+      0 24px 44px -18px rgba(28, 35, 64, 0.55);
+  }
+  /* ícone de loja no azul-marinho do texto, a mesma cor da seta (escolha do usuário em 14/12) */
+  .cta-icone {
+    background: var(--color-ink);
+    box-shadow: 0 10px 20px -10px rgba(28, 35, 64, 0.7);
+  }
+
+  /* atalhos de baixo */
+  .atalho {
+    transition: transform 0.25s var(--ease-suave);
+  }
+  .atalho:hover {
+    transform: translateY(-2px);
+  }
+  /* "Trabalhe com a gente" no escuro, como o cartão de vagas da Bio */
+  .atalho-escuro {
+    background:
+      radial-gradient(80% 70% at 100% 0%, rgba(255, 123, 172, 0.34), transparent 70%),
+      radial-gradient(70% 60% at 0% 100%, rgba(113, 143, 177, 0.45), transparent 70%),
+      linear-gradient(160deg, #1b2547, #121933 62%, #0f1530);
+    box-shadow: 0 24px 44px -26px rgba(18, 25, 51, 0.85);
+  }
+  .atalho-escuro:focus-visible {
+    outline-color: #fff;
+  }
+
+  /* logo em órbita (OrbitaLogo.tsx, o mesmo da Bio) */
+  .orbita-logo {
+    position: relative;
+    width: 268px;
+    max-width: 100%;
+    height: 200px;
+    margin: 0 auto 6px;
+  }
+  .orbita-trilha {
+    position: absolute;
+    top: 50%;
+    left: 50%;
+    z-index: 1;
+    width: 268px;
+    height: 144px;
+    margin: -72px 0 0 -134px;
+    overflow: visible;
+    pointer-events: none;
+  }
+  .orbita-trilha.is-frente {
+    z-index: 3;
+  }
+  .orbita-trilha path {
+    fill: none;
+    stroke: rgba(255, 255, 255, 0.4);
+    stroke-width: 1.5;
+    stroke-dasharray: 1.5 7;
+    stroke-linecap: round;
+  }
+  .orbita-trilha.is-frente path {
+    stroke: rgba(255, 255, 255, 0.75);
+  }
+  .orbita-estrela {
+    position: absolute;
+    top: 50%;
+    left: 50%;
+    z-index: 1;
+    width: var(--tam);
+    height: var(--tam);
+    margin: calc(var(--tam) / -2) 0 0 calc(var(--tam) / -2);
+    filter: drop-shadow(0 3px 6px rgba(28, 35, 64, 0.3));
+    will-change: transform, opacity;
+  }
+  .orbita-halo,
+  .orbita-anel {
+    position: absolute;
+    top: 50%;
+    left: 50%;
+    z-index: 2;
+    border-radius: 50%;
+    background: conic-gradient(from 0deg, #ff7bac, #718fb1, #f89d13, #a1c63d, #ff7bac);
+    animation: anel-gira 16s linear infinite;
+  }
+  .orbita-halo {
+    width: 186px;
+    height: 186px;
+    margin: -93px 0 0 -93px;
+    filter: blur(18px);
+    opacity: 0.55;
+  }
+  .orbita-anel {
+    width: 164px;
+    height: 164px;
+    margin: -82px 0 0 -82px;
+  }
+  .orbita-disco {
+    position: absolute;
+    top: 50%;
+    left: 50%;
+    z-index: 2;
+    display: grid;
+    place-items: center;
+    width: 150px;
+    height: 150px;
+    margin: -75px 0 0 -75px;
+    overflow: hidden;
+    border-radius: 50%;
+    background: #fff;
+    box-shadow: 0 16px 36px -18px rgba(28, 35, 64, 0.55);
+  }
+  .orbita-disco img {
+    display: block;
+    width: 59px;
+    height: auto;
+  }
+
+  /* entrada suave */
+  .reveal {
+    animation: up 0.6s var(--ease-suave) both;
+  }
+}
+
+@keyframes drift1 {
+  0% {
+    transform: translate(0, 0) scale(1);
+  }
+  50% {
+    transform: translate(12vw, 8vh) scale(1.15);
+  }
+  100% {
+    transform: translate(4vw, 18vh) scale(0.95);
+  }
+}
+@keyframes drift2 {
+  0% {
+    transform: translate(0, 0) scale(1);
+  }
+  50% {
+    transform: translate(-14vw, -10vh) scale(1.2);
+  }
+  100% {
+    transform: translate(-6vw, -20vh) scale(1);
+  }
+}
+@keyframes drift3 {
+  0% {
+    transform: translate(0, 0) scale(1);
+  }
+  50% {
+    transform: translate(-10vw, 12vh) scale(0.9);
+  }
+  100% {
+    transform: translate(8vw, -6vh) scale(1.1);
+  }
+}
+@keyframes breathe {
+  from {
+    opacity: 0.25;
+  }
+  to {
+    opacity: 1;
+  }
+}
+@keyframes twinkle {
+  0%,
+  100% {
+    transform: scale(1) rotate(0);
+    opacity: 0.95;
+  }
+  50% {
+    transform: scale(0.6) rotate(20deg);
+    opacity: 0.4;
+  }
+}
+@keyframes up {
+  from {
+    opacity: 0;
+    transform: translateY(14px);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+@keyframes anel-gira {
+  to {
+    transform: rotate(1turn);
+  }
+}
+@keyframes brilho-passa {
+  0% {
+    transform: skewX(-18deg) translateX(-120%);
+  }
+  45%,
+  100% {
+    transform: skewX(-18deg) translateX(620%);
+  }
+}
+
+/* quem pede menos movimento no aparelho não vê animação nenhuma */
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation: none !important;
+    transition: none !important;
+  }
+}
