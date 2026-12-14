@@ -6,8 +6,8 @@ Página do domínio principal da Lalelilo Kids. Mostra a marca e leva os cliente
 - Botão principal "Encontre a sua loja": abre a Bio.
 - Atalhos: "Trabalhe com a gente" (abre a Bio já nas vagas, `#vagas`) e o canal do YouTube.
 - Redes: Instagram, TikTok e YouTube.
-- Qualquer outro endereço (por exemplo, links antigos da loja virtual da Tray) mostra a mesma página (`404.html` é
-  cópia da `index.html`, gerada no `npm run publicar`).
+- Qualquer outro endereço (por exemplo, links antigos da loja virtual da Tray) mostra a mesma página (regra Rewrite
+  `/*` -> `/index.html` no Render).
 
 Os links ficam em `src/data/links.ts`. O visual é o mesmo da Bio (fundo nas 4 cores da marca e logo em órbita).
 
@@ -23,14 +23,19 @@ npm test           # Vitest
 npm run lint
 npm run build      # tsc -b + vite build -> dist/
 npm run preview    # serve dist/ em http://localhost:4181 (rodar o build antes)
-npm run publicar   # lint + testes + build e envia dist/ para a branch gh-pages
+npm run publicar   # lint + testes + build e git push da main (o Render publica sozinho)
 ```
 
 ## Publicação
-- GitHub Pages do repositório `laleliloltda/lalelilo-site`, servindo a branch `gh-pages` (raiz), com HTTPS.
-- Domínio no arquivo `public/CNAME` (`lalelilo.com.br`). O `www` redireciona para o endereço sem `www`.
-- DNS no Registro.br: endereço sem `www` com os 4 registros A do GitHub Pages (`185.199.108.153`, `185.199.109.153`,
-  `185.199.110.153`, `185.199.111.153`) e `www` em CNAME para `laleliloltda.github.io`.
-- Ordem para publicar: commit na `main`, `npm run publicar`, `git push origin main`.
+- Render, static site `lalelilo-site` (https://lalelilo-site.onrender.com), mesma conta do Hub e do RH. Publica
+  sozinho a cada commit na `main`. Build `npm ci && npm run build`, pasta `dist`, Node pelo `engines` do
+  `package.json`. Regra Rewrite `/*` -> `/index.html`.
+- Domínios no Render: `lalelilo.com.br` e `www.lalelilo.com.br` (o `www` redireciona para o endereço sem `www`).
+  Certificado HTTPS emitido pelo próprio Render. Domínio extra no plano: US$ 0,25 por mês.
+- DNS no Registro.br: endereço sem `www` com registro A `216.24.57.1` e `www` em CNAME para
+  `lalelilo-site.onrender.com`.
+- Até 14/12/2026 o site ficou no GitHub Pages (branch `gh-pages`); o certificado HTTPS do GitHub não saiu em
+  `authorization_created` o dia todo, por isso a mudança para o Render.
+- Ordem para publicar: commit na `main`, depois `npm run publicar`.
 - O git desta máquina não tem identidade: commitar com
   `git -c user.name=laleliloltda -c user.email=laleliloltda@users.noreply.github.com commit -m "..."`.
